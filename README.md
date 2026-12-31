@@ -1,0 +1,2 @@
+# aws-multi-region-failover
+
