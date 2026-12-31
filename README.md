@@ -14,23 +14,22 @@ The project covers network design, access control, load balancing, auto scaling,
 ## Architecture
 
 ```mermaid
-flowchart TB
-    User([User])
-    R53["Route 53<br/>DNS with health check"]
+flowchart TD
+    U([User]) -->|1. asks for address| R[Route 53<br/>DNS with health check]
+    U -->|2. normally| S
+    U -.->|2. if Sydney is down| M
 
-    subgraph SYD["Sydney (primary)"]
-        ALB1[Load Balancer] --> EC1[EC2 Auto Scaling]
+    R -->|health check| S
+    R -->|status| C[CloudWatch alarm]
+    C -->|SNS| E([Email alert])
+
+    subgraph S[Sydney - primary]
+        SL[Load Balancer] --> SE[EC2 Auto Scaling]
     end
 
-    subgraph MUM["Mumbai (secondary)"]
-        ALB2[Load Balancer] --> EC2[EC2 Auto Scaling]
+    subgraph M[Mumbai - secondary]
+        ML[Load Balancer] --> ME[EC2 Auto Scaling]
     end
-
-    User -->|1. asks for address| R53
-    User -->|2. normally| ALB1
-    User -.->|2. if Sydney is down| ALB2
-    R53 -->|health check| ALB1
-    R53 -->|failure| Alert([Email alert])
 ```
 
 Route 53 only answers the DNS query. The user then connects directly to the load balancer. The email alert is sent through CloudWatch and SNS.
