@@ -15,9 +15,9 @@ The project covers network design, access control, load balancing, auto scaling,
 
 ```mermaid
 flowchart TD
-    U([User]) -->|1. asks for address| R[Route 53<br/>DNS with health check]
-    U -->|2. normally| S
-    U -.->|2. if Sydney is down| M
+    U([User]) -->| asks for address| R[Route 53<br/>DNS with health check]
+    U -->| normally| S
+    U -.->| if Sydney is down| M
 
     R -->|health check| S
     R -->|status| C[CloudWatch alarm]
